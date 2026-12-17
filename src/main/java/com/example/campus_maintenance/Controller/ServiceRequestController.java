@@ -2,6 +2,7 @@ package com.example.campus_maintenance.Controller;
 
 import java.util.List;
 
+import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.example.campus_maintenance.Model.ServiceRequestEntity;
 import com.example.campus_maintenance.Service.ServiceRequestService;
 
+@CrossOrigin(origins="*")
 @RestController
 @RequestMapping("/service")
 public class ServiceRequestController {
@@ -75,10 +77,10 @@ public class ServiceRequestController {
     return service.updateTechnicianId(requestId, technicianId);
     }
 
-    @PutMapping("/{id}/status/{status}")
-    public ServiceRequestEntity updateStatus(@PathVariable int id,
+    @PutMapping("/{requestId}/status/{status}")
+    public ServiceRequestEntity updateStatus(@PathVariable int requestId,
                                             @PathVariable String status) {
 
-    return service.updateAtStatus(id, status);
+    return service.updateAtStatus(requestId, status);
 }
 }

@@ -2,6 +2,7 @@ package com.example.campus_maintenance.Controller;
 
 import java.util.List;
 
+import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.example.campus_maintenance.Model.DepartmentEntity;
 import com.example.campus_maintenance.Service.DepartmentService;
 
+@CrossOrigin(origins="*")
 @RestController
 @RequestMapping("/department")
 public class DepartmentController {

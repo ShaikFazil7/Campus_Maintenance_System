@@ -68,11 +68,16 @@ public class ServiceRequestDAO {
 }
 
 
-    public ServiceRequestEntity updateByStatus(int requestId, String status)
-    {
-        ServiceRequestEntity oldData = repository.findById(requestId).orElseThrow();
-        oldData.setStatus(status);
-        return repository.save(oldData);
-    }
+   public ServiceRequestEntity updateByStatus(int requestId, String status) {
+
+    ServiceRequestEntity oldData = repository.findById(requestId)
+        .orElseThrow(() -> new RuntimeException(
+            "Service Request not found with ID: " + requestId
+        ));
+
+    oldData.setStatus(status);
+
+    return repository.save(oldData);
+}
 
 }
