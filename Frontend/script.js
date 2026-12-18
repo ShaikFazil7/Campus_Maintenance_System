@@ -1,6 +1,7 @@
 'use strict';
 /* ====== Config & helpers ====== */
-let BASE = (localStorage.getItem('apiBase') || 'http://localhost:2007').replace(/\/+$/, '');
+let BASE = (localStorage.getItem('apiBase') || 'https://campus-maintenance-backend-b00z.onrender.com').replace(/\/+$/, '');
+
 const S = { users: [], assets: [], depts: [], reqs: [], maint: [], tech: '' };
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
