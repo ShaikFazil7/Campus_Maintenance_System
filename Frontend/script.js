@@ -56,7 +56,7 @@ function fld(n, l, v = '', t = 'text', o = null, ro = false) {
   return `<div class="${col}"><label class="form-label fw-semibold">${l}</label>${inner}</div>`;
 }
 const form = html => `<div class="row g-3">${html}</div>`;
-const deptOpts = () => S.depts.map(d => [d.departmentId, `${d.departmentName}(#${d.departmentId})`]);
+const deptOpts = () => S.depts.map(d => [d.departmentId, `${d.departmentName} (#${d.departmentId})`]);
 
 /* ====== Generic CRUD config: users / assets / departments ====== */
 const E = {
@@ -304,8 +304,16 @@ async function loadAll(manual) {
   btn.classList.remove('spin'); bell(); if (manual && !bad) toast('Data refreshed'); route();
 }
 $('#refresh').onclick = () => loadAll(true);
-$('#burger').onclick = () => { $('#sidebar').classList.toggle('open'); $('#scrim').classList.toggle('show'); };
-$('#scrim').onclick = () => { $('#sidebar').classList.remove('open'); $('#scrim').classList.remove('show'); };
+function closeSide() { $('#sidebar').classList.remove('open'); $('#scrim').classList.remove('show'); document.body.classList.remove('nolock'); }
+$('#burger').onclick = () => { if (innerWidth >= 992) { document.body.classList.toggle('side-off'); return; } const o = $('#sidebar').classList.toggle('open'); $('#scrim').classList.toggle('show', o); document.body.classList.toggle('nolock', o); };
+$('#scrim').onclick = closeSide; $('#sclose').onclick = () => { if (innerWidth >= 992) document.body.classList.add('side-off'); else closeSide(); };
+addEventListener('keydown', e => { if (e.key === 'Escape') closeSide(); });
+addEventListener('resize', () => { if (innerWidth >= 992) closeSide(); });
+document.querySelectorAll('[data-theme-set]').forEach(b => b.onclick = () => { document.documentElement.dataset.theme = b.dataset.themeSet; try { localStorage.setItem('theme', b.dataset.themeSet); } catch (e) { } });
+const FONTS = [['Manrope', "'Manrope',sans-serif"], ['Inter', "'Inter',sans-serif"], ['DM Sans', "'DM Sans',sans-serif"], ['Poppins', "'Poppins',sans-serif"], ['Playfair Display (serif)', "'Playfair Display',serif"], ['JetBrains Mono', "'JetBrains Mono',monospace"]];
+$('#fontSel').innerHTML = FONTS.map(([n, v]) => `<option value="${esc(v)}">${n}</option>`).join('');
+try { $('#fontSel').value = localStorage.getItem('font') || FONTS[0][1]; } catch (e) { }
+$('#fontSel').onchange = e => { document.documentElement.style.setProperty('--font', e.target.value); try { localStorage.setItem('font', e.target.value); } catch (x) { } };
 addEventListener('hashchange', route);
 $('#app').innerHTML = '<div class="row g-3"><div class="col-3"><div class="skel"></div></div><div class="col-3"><div class="skel"></div></div><div class="col-3"><div class="skel"></div></div><div class="col-3"><div class="skel"></div></div></div>';
 loadAll();
