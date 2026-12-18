@@ -11,7 +11,7 @@ const by = (l, k, id) => l.find(x => x[k] == id);
 const uname = id => by(S.users, 'userId', id)?.name || (id ? '#' + id : '—');
 const aname = id => by(S.assets, 'assetId', id)?.assetName || (id ? '#' + id : '—');
 const techName = id => +id ? uname(id) : 'Unassigned';
-const techs = () => S.users.filter(u => /tech/i.test(u.role));
+const techs = () => { const t = S.users.filter(u => /tech/i.test(u.role)); return t.length ? t : S.users; };
 const badge = s => `<span class="bd s-${lc(s).replace(/\s+/g, '-')}">${esc(s || '—')}</span>`;
 const prio = p => `<span class="bd p-${lc(p)}">${esc(p || '—')}</span>`;
 const STATUSES = ['Pending', 'Assigned', 'In Progress', 'Resolved', 'Closed'];
@@ -189,14 +189,15 @@ function tech() {
   <div class="row g-3 mb-3">${st.map(([l, v, i, cl], x) => `<div class="col-6 col-xl-3"><div class="cardx hov stat" style="animation-delay:${x * 70}ms"><span class="ic ${cl}"><i class="bi bi-${i}"></i></span><div><b data-count="${v}">0</b><small>${l}</small></div></div></div>`).join('')}</div>
   <div class="row g-3"><div class="col-xl-8"><div class="row g-3">${mine.length ? mine.map(r => `<div class="col-md-6"><div class="cardx hov task"><div class="d-flex justify-content-between gap-2"><b>#${r.requestId} ${esc(r.title)}</b>${badge(r.status)}</div><div class="meta"><span><i class="bi bi-box-seam me-1"></i>${esc(aname(r.assetId))}</span><span><i class="bi bi-geo-alt me-1"></i>${esc(by(S.assets, 'assetId', r.assetId)?.location || '—')}</span><span><i class="bi bi-person me-1"></i>${esc(techName(r.technicianId))}</span></div>${prio(r.priority)}<div class="btns">${['pending', 'assigned'].includes(lc(r.status)) ? `<button class="btn-sm-p" data-a="start" data-id="${r.requestId}">Start work</button>` : ''}<button class="btn-sm-p" data-a="note" data-id="${r.requestId}">Add note</button><button class="btn-sm-p" data-a="stat" data-id="${r.requestId}">Update status</button>${['resolved', 'closed'].includes(lc(r.status)) ? '' : `<button class="btn-sm-p" data-a="resolve" data-id="${r.requestId}">Mark resolved</button>`}<button class="btn-sm-p" data-a="hist" data-id="${r.requestId}">Updates</button></div></div></div>`).join('') : `<div class="col-12"><div class="cardx">${empty('No tasks assigned to this technician')}</div></div>`}</div></div>
   <div class="col-xl-4"><form class="cardx" id="wf"><h6 class="fw-bold mb-3">Work update</h6><div class="row g-3">
-  ${fld('requestId', 'Request ID', '', 'text', mine.map(r => [r.requestId, `#${r.requestId} ${r.title}`])).replace('col-md-6', 'col-12')}
-  ${fld('technicianId', 'Technician ID', S.tech, 'number', null, true).replace('col-md-6', 'col-12')}
+  <div class="col-12"><label class="form-label fw-semibold">Request ID</label><input name="requestId" type="number" min="1" list="rl" class="form-control" placeholder="Type or pick a request ID" required><datalist id="rl">${[...mine, ...S.reqs.filter(r => !mine.includes(r))].map(r => `<option value="${r.requestId}">${esc(r.title)}</option>`).join('')}</datalist></div>
+  ${fld('technicianId', 'Technician ID', S.tech, 'number').replace('col-md-6', 'col-12')}
   ${fld('updateDescription', 'Work description', '', 'textarea')}
   ${fld('updateStatus', 'Updated status', 'In Progress', 'text', STATUSES.slice(1)).replace('col-md-6', 'col-12')}
   ${fld('updatedAt', 'Updated date & time', nowIso().slice(0, 16), 'datetime-local').replace('col-md-6', 'col-12')}
-  </div><button class="btn btn-p w-100 mt-3" ${mine.length ? '' : 'disabled'}><i class="bi bi-send me-1"></i>Submit update</button></form></div></div></div>`;
+  </div><button type="submit" class="btn btn-p w-100 mt-3"><i class="bi bi-send me-1"></i>Submit update</button></form></div></div></div>`;
   $('#ts').onchange = e => { S.tech = e.target.value; tech(); };
-  $('#wf').onsubmit = async e => { e.preventDefault(); const v = coerce(Object.fromEntries(new FormData(e.target))); if (await postUpdate(v)) tech(); };
+  $('#wf [name=requestId]').oninput = e => { const r = rq(e.target.value); if (r && +r.technicianId) $('#wf [name=technicianId]').value = r.technicianId; };
+  $('#wf').onsubmit = async e => { e.preventDefault(); const v = coerce(Object.fromEntries(new FormData(e.target))); if (!rq(v.requestId)) return toast(`Request #${v.requestId} does not exist`, 'error'); if (await postUpdate(v)) tech(); };
   count();
 }
 async function postUpdate(v) {
@@ -270,7 +271,7 @@ const ACT = {
   rDel: id => confirmBox(`Delete request #${id}? This cannot be undone.`, async () => { const ok = await run(() => api('DELETE', '/service/delete/' + id), 'Request deleted'); if (ok) await loadAll(); return ok; }),
   hist: id => { location.hash = '#history/' + id; },
   start: id => quick(rq(id), 'In Progress', 'Work started'), resolve: id => quick(rq(id), 'Resolved', 'Work completed, request resolved'),
-  note: id => { const r = rq(id); const sel = $('#wf [name=requestId]'); if (sel) { sel.value = id; $('#wf [name=updateDescription]').focus(); $('#wf').scrollIntoView({ behavior: 'smooth' }); } },
+  note: id => { const r = rq(id); const sel = $('#wf [name=requestId]'); if (sel) { sel.value = id; sel.dispatchEvent(new Event('input')); $('#wf [name=updateDescription]').focus(); $('#wf').scrollIntoView({ behavior: 'smooth' }); } },
   mEdit: id => { const m = by(S.maint, 'updateId', id); modal('Edit update #' + id, form(fld('updateDescription', 'Description', m.updateDescription, 'textarea') + fld('updateStatus', 'Status', m.updateStatus, 'text', STATUSES)), async v => { const ok = await run(() => api('PUT', '/maintenance/updt/' + id, { ...m, ...v }), 'Update saved'); if (ok) await loadAll(); return ok; }); },
   mDel: id => confirmBox('Delete this maintenance update?', async () => { const ok = await run(() => api('DELETE', '/maintenance/delete/' + id), 'Update deleted'); if (ok) await loadAll(); return ok; })
 };
