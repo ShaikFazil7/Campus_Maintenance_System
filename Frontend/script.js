@@ -56,7 +56,7 @@ function fld(n, l, v = '', t = 'text', o = null, ro = false) {
   return `<div class="${col}"><label class="form-label fw-semibold">${l}</label>${inner}</div>`;
 }
 const form = html => `<div class="row g-3">${html}</div>`;
-const deptOpts = () => S.depts.map(d => [d.departmentId, `${d.departmentName} (#${d.departmentId})`]);
+const deptOpts = () => S.depts.map(d => [d.departmentId, `${d.departmentName}(#${d.departmentId})`]);
 
 /* ====== Generic CRUD config: users / assets / departments ====== */
 const E = {
